@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TaskFlow - 毎日のタスク管理</title>
+  <meta name="description" content="ルーティーン・長期目標・日々のタスクを一元管理する個人用タスク管理アプリ">
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#09090f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TaskFlow">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app">
+
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <span class="brand-name">TaskFlow</span>
+        </div>
+        <div class="today-label" id="today-label"></div>
+      </div>
+    </header>
+
+    <!-- Tab Navigation (bottom bar on mobile) -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="today">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span>今日</span>
+      </button>
+      <button class="tab-btn" data-tab="tasks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>タスク</span>
+      </button>
+      <button class="tab-btn" data-tab="routines">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="17 1 21 5 17 9" />
+          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+          <polyline points="7 23 3 19 7 15" />
+          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+        </svg>
+        <span>習慣</span>
+      </button>
+      <button class="tab-btn" data-tab="goals">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+        <span>目標</span>
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- TODAY TAB -->
+      <div class="tab-panel active" id="panel-today">
+
+        <div class="card progress-card">
+          <div class="progress-header">
+            <div>
+              <h2 class="section-title" style="margin:0 0 4px">今日の進捗</h2>
+              <p class="progress-subtitle" id="progress-subtitle">—</p>
+            </div>
+            <div class="ring-wrap">
+              <svg class="ring-svg" width="64" height="64" viewBox="0 0 64 64">
+                <circle class="ring-track" cx="32" cy="32" r="26" />
+                <circle class="ring-fill" id="ring-fill" cx="32" cy="32" r="26" />
+              </svg>
+              <span class="ring-pct" id="ring-pct">0%</span>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <section class="section">
+          <div class="section-header">
+            <h3 class="section-title">ルーティーン <span class="count-badge" id="routine-today-count">0</span></h3>
+          </div>
+          <div id="today-routines" class="item-list"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <h3 class="section-title">今日のタスク</h3>
+            <button class="icon-btn" id="add-today-task-btn" title="タスクを追加">＋</button>
+          </div>
+          <div id="today-tasks" class="item-list"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <h3 class="section-title">アクティビティ</h3>
+            <span class="muted-text">過去28日</span>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+          <div class="heatmap-legend">
+            <span class="muted-text">少</span>
+            <div class="legend-blocks">
+              <div class="cal-cell i0"></div>
+              <div class="cal-cell i1"></div>
+              <div class="cal-cell i2"></div>
+              <div class="cal-cell i3"></div>
+              <div class="cal-cell i4"></div>
+            </div>
+            <span class="muted-text">多</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- TASKS TAB -->
+      <div class="tab-panel" id="panel-tasks">
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" id="search-input" class="search-input" placeholder="検索...">
+          </div>
+          <div class="filter-row">
+            <select id="filter-cat" class="filter-sel">
+              <option value="">全カテゴリ</option>
+              <option value="study">📚 勉強</option>
+              <option value="exercise">🏃 運動</option>
+              <option value="work">💼 仕事</option>
+              <option value="personal">👤 個人</option>
+            </select>
+            <select id="filter-prio" class="filter-sel">
+              <option value="">全優先度</option>
+              <option value="high">🔴 高</option>
+              <option value="medium">🟡 中</option>
+              <option value="low">⚪ 低</option>
+            </select>
+            <select id="filter-status" class="filter-sel">
+              <option value="active">未完了</option>
+              <option value="completed">完了済み</option>
+              <option value="all">全て</option>
+            </select>
+          </div>
+        </div>
+        <div id="task-list" class="item-list"></div>
+        <button class="fab" id="add-task-btn">＋</button>
+      </div>
+
+      <!-- ROUTINES TAB -->
+      <div class="tab-panel" id="panel-routines">
+        <div class="card intro-card">
+          <span class="intro-icon">🔁</span>
+          <div>
+            <h3 style="margin:0 0 4px;font-size:15px">習慣・ルーティーン</h3>
+            <p class="muted-text" style="margin:0">毎日こなす習慣を登録してストリークを積み上げましょう</p>
+          </div>
+        </div>
+        <div id="routine-list" class="item-list"></div>
+        <button class="fab" id="add-routine-btn">＋</button>
+      </div>
+
+      <!-- GOALS TAB -->
+      <div class="tab-panel" id="panel-goals">
+        <div id="goal-list" class="goal-grid"></div>
+        <button class="btn-primary wide-btn" id="add-goal-btn">＋ 目標を追加</button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title"></h3>
+        <button class="icon-btn" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
